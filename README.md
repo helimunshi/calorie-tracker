@@ -1,6 +1,6 @@
 # Calorie Ledger
 
-A dependency-free, mobile-first calorie tracking PWA. All entries and the daily goal are stored only in the browser with `localStorage`.
+A dependency-free, mobile-first calorie tracking PWA. All entries, optional daily weights, and the daily goal are stored only in the browser with `localStorage`.
 
 ## Run locally
 

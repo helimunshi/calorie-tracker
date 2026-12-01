@@ -1,5 +1,5 @@
 const STORAGE_KEY = "calorie-ledger-v1";
-const DEFAULT_STATE = { goal: 2000, entries: {} };
+const DEFAULT_STATE = { goal: 2000, entries: {}, weights: {} };
 
 const els = {
   previousDay: document.querySelector("#previous-day"),
@@ -11,9 +11,15 @@ const els = {
   goalStatus: document.querySelector("#goal-status"),
   dailyGoal: document.querySelector("#daily-goal"),
   editGoal: document.querySelector("#edit-goal"),
+  dailyWeight: document.querySelector("#daily-weight"),
+  editWeight: document.querySelector("#edit-weight"),
   goalSheet: document.querySelector("#goal-sheet"),
   goalForm: document.querySelector("#goal-form"),
   goalInput: document.querySelector("#goal-input"),
+  weightSheet: document.querySelector("#weight-sheet"),
+  weightForm: document.querySelector("#weight-form"),
+  weightInput: document.querySelector("#weight-input"),
+  removeWeight: document.querySelector("#remove-weight"),
   entrySheet: document.querySelector("#entry-sheet"),
   entryForm: document.querySelector("#entry-form"),
   entrySheetTitle: document.querySelector("#entry-sheet-title"),
@@ -38,7 +44,8 @@ function loadState() {
     if (!saved || typeof saved !== "object") return structuredClone(DEFAULT_STATE);
     return {
       goal: Number.isFinite(Number(saved.goal)) && Number(saved.goal) > 0 ? Math.round(Number(saved.goal)) : DEFAULT_STATE.goal,
-      entries: saved.entries && typeof saved.entries === "object" ? saved.entries : {}
+      entries: saved.entries && typeof saved.entries === "object" ? saved.entries : {},
+      weights: saved.weights && typeof saved.weights === "object" ? saved.weights : {}
     };
   } catch {
     return structuredClone(DEFAULT_STATE);
@@ -87,13 +94,23 @@ function formatNumber(number) {
   return new Intl.NumberFormat().format(number);
 }
 
+function formatWeight(number) {
+  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 10 }).format(number);
+}
+
 function selectedEntries() {
   const entries = state.entries[selectedDate];
   return Array.isArray(entries) ? entries : [];
 }
 
+function selectedWeight() {
+  const weight = Number(state.weights[selectedDate]);
+  return Number.isFinite(weight) && weight > 0 ? weight : null;
+}
+
 function render() {
   const entries = selectedEntries();
+  const weight = selectedWeight();
   const total = entries.reduce((sum, entry) => sum + Number(entry.calories || 0), 0);
   const difference = state.goal - total;
 
@@ -101,6 +118,8 @@ function render() {
   els.datePicker.value = selectedDate;
   els.dailyTotal.textContent = formatNumber(total);
   els.dailyGoal.textContent = `${formatNumber(state.goal)} cal`;
+  els.dailyWeight.textContent = weight === null ? "Add weight" : `${formatWeight(weight)} lb`;
+  els.editWeight.setAttribute("aria-label", weight === null ? "Add daily weight" : `Edit daily weight, currently ${weight} pounds`);
 
   if (difference > 0) {
     els.goalStatus.textContent = `${formatNumber(difference)} calories under goal`;
@@ -208,6 +227,13 @@ els.editGoal.addEventListener("click", () => {
   els.goalInput.value = state.goal;
   openSheet(els.goalSheet, els.goalInput);
 });
+els.editWeight.addEventListener("click", () => {
+  const weight = selectedWeight();
+  els.weightInput.value = weight === null ? "" : String(weight);
+  els.weightInput.setCustomValidity("");
+  els.removeWeight.hidden = weight === null;
+  openSheet(els.weightSheet, els.weightInput);
+});
 els.addEntry.addEventListener("click", openNewEntry);
 els.positiveSign.addEventListener("click", () => setCalorieSign(1));
 els.negativeSign.addEventListener("click", () => setCalorieSign(-1));
@@ -224,6 +250,32 @@ els.goalForm.addEventListener("submit", event => {
   saveState();
   render();
   closeSheet(els.goalSheet);
+});
+
+els.weightForm.addEventListener("submit", event => {
+  event.preventDefault();
+  const weightText = els.weightInput.value.trim();
+  const isPositiveNumber = /^(?:\d+(?:\.\d+)?|\.\d+)$/.test(weightText) && Number(weightText) > 0;
+
+  if (!isPositiveNumber) {
+    els.weightInput.setCustomValidity("Enter a positive weight such as 204.6.");
+    els.weightInput.reportValidity();
+    return;
+  }
+
+  state.weights[selectedDate] = Number(weightText);
+  saveState();
+  render();
+  closeSheet(els.weightSheet);
+});
+
+els.weightInput.addEventListener("input", () => els.weightInput.setCustomValidity(""));
+
+els.removeWeight.addEventListener("click", () => {
+  delete state.weights[selectedDate];
+  saveState();
+  render();
+  closeSheet(els.weightSheet);
 });
 
 els.entryForm.addEventListener("submit", event => {

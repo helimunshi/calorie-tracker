@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=9" />
     <title>Calorie Ledger</title>
   </head>
   <body>
@@ -39,6 +39,10 @@
             <span class="goal-value"><strong id="daily-goal">2,000 cal</strong>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21h-4v-.09A1.7 1.7 0 0 0 8.55 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.2 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4h-.1v-4h.1A1.7 1.7 0 0 0 4.2 8a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.6 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V2.8h4v.1A1.7 1.7 0 0 0 15.6 4a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 20 8.4a1.7 1.7 0 0 0 .6 1 1.7 1.7 0 0 0 1.1.4h.1v4h-.1A1.7 1.7 0 0 0 20 15Z"/></svg>
             </span>
+          </button>
+          <button class="weight-row" id="edit-weight" type="button" aria-label="Add daily weight">
+            <span>Weight</span>
+            <strong id="daily-weight">Add weight</strong>
           </button>
         </section>
 
@@ -72,6 +76,22 @@
       </section>
     </div>
 
+    <div class="sheet-layer" id="weight-sheet" hidden>
+      <button class="backdrop" type="button" data-close-sheet aria-label="Close dialog"></button>
+      <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="weight-sheet-title">
+        <div class="drag-handle" aria-hidden="true"></div>
+        <button class="sheet-close" type="button" data-close-sheet aria-label="Close"><span aria-hidden="true">×</span></button>
+        <h2 id="weight-sheet-title">Daily weight</h2>
+        <form id="weight-form">
+          <label for="weight-input">Weight (lb)</label>
+          <input id="weight-input" name="weight" type="number" min="0.1" step="any" inputmode="decimal" placeholder="e.g. 204.6" autocomplete="off" required />
+          <button class="primary-button" type="submit">Save weight</button>
+          <button class="danger-button" id="remove-weight" type="button" hidden>Remove weight</button>
+          <button class="secondary-button" type="button" data-close-sheet>Cancel</button>
+        </form>
+      </section>
+    </div>
+
     <div class="sheet-layer" id="entry-sheet" hidden>
       <button class="backdrop" type="button" data-close-sheet aria-label="Close dialog"></button>
       <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="entry-sheet-title">
@@ -96,6 +116,6 @@
       </section>
     </div>
 
-    <script src="app.js?v=8" defer></script>
+    <script src="app.js?v=9" defer></script>
   </body>
 </html>
